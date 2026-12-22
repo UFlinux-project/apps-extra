@@ -16,6 +16,7 @@ test -f "/usr/share/metainfo/$app_id.metainfo.xml"
 for bin in $bins; do
 	test -x "/usr/bin/$bin"
 	case "$bin" in
+		notecraft-cli) timeout 120 su -s /bin/sh builder -c "HOME=$smoke /usr/bin/$bin commands" ;;
 		*-cli) timeout 120 su -s /bin/sh builder -c "HOME=$smoke /usr/bin/$bin --help" ;;
 	esac
 done

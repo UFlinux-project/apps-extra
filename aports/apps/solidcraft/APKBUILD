@@ -35,7 +35,8 @@ makedepends="
 	"
 depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/tangency-labs/solidcraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/tangency-labs/solidcraft/tar.gz/$_commit
+	quickjs-bindgen.patch"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="solidcraft"
@@ -49,4 +50,5 @@ _craft_extra_desktop="${_craft_app_id}.workshop-links.desktop"
 . "$startdir/../craft-common.sh"
 sha512sums="
 c520299a3d6c710bed0b8900a4a108a471e31b7b3a714259f529512e6f6b36f6cd1e2db73bdb0881210e0dbf4b8dbf337718979c9234e3357734515699456939  solidcraft-97d97b0cb535c328de0f4f559961b2e1be29ff61.tar.gz
+d7ff89ff9d72545302bca89f3b9ea732e46490bed2a721f4940626f823f5743dc576d607adf670a334b3f8a28725c9a20e8051c5fe928a78766f19e4bb13bc39  quickjs-bindgen.patch
 "

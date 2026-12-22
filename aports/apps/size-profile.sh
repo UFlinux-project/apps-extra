@@ -27,6 +27,11 @@ size_profile() {
 		export TARGET_PKG_CONFIG_ALLOW_CROSS=1
 		export BINDGEN_EXTRA_CLANG_ARGS="--target=$target --sysroot=$sysroot"
 	else
+		# Cargo's RUSTFLAGS apply to target crates with --target. Host build
+		# scripts can also link archives containing Clang ThinLTO objects.
+		local cargo_target
+		cargo_target=$(printf '%s' "$target" | tr '[:lower:]-' '[:upper:]_')
+		export "CARGO_TARGET_${cargo_target}_LINKER=$startdir/../clang-lld.sh"
 		export CC=clang CXX=clang++ AR=llvm-ar
 		export CFLAGS="${CFLAGS:-} $native_flags" CXXFLAGS="${CXXFLAGS:-} $native_flags"
 		export LDFLAGS="${LDFLAGS:-} -fuse-ld=lld $native_flags"

@@ -30,7 +30,7 @@ makedepends="
 	samurai
 	wayland-dev
 	"
-depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+depends="ca-certificates font-dejavu hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc"
 source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/materialcraft/tar.gz/$_commit"
 builddir="$srcdir/$pkgname-$_commit"

@@ -1,0 +1,255 @@
+Generate QuickJS bindings for the Alpine target triples.
+
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -235,7 +235,7 @@
+ # the C engine is compiled with the crate's own wasm libc for the web build, which needs clang), and
+ # oxc's TypeScript parser (MIT), which the stripper uses to blank types in place. Only `std` (eval
+ # file names): no module loader, no quickjs-libc (no file, network or process), no `parallel`.
+-rquickjs = { version = "=0.15.0", default-features = false, features = ["std"] }
++rquickjs = { version = "=0.15.0", default-features = false, features = ["std", "bindgen"] }
+ oxc_allocator = "=0.161.0"
+ oxc_ast = "=0.161.0"
+ oxc_ast_visit = "=0.161.0"
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -555,6 +555,26 @@
+ checksum = "2af50177e190e07a26ab74f8b1efbfe2ef87da2116221318cb1c2e82baf7de06"
+ 
+ [[package]]
++name = "bindgen"
++version = "0.72.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "993776b509cfb49c750f11b8f07a46fa23e0a1386ffc01fb1e7d343efc387895"
++dependencies = [
++ "bitflags 2.13.2",
++ "cexpr",
++ "clang-sys",
++ "itertools 0.13.0",
++ "log",
++ "prettyplease",
++ "proc-macro2",
++ "quote",
++ "regex",
++ "rustc-hash 2.1.3",
++ "shlex 1.3.0",
++ "syn 2.0.119",
++]
++
++[[package]]
+ name = "bit-set"
+ version = "0.10.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1103,7 +1123,16 @@
+  "find-msvc-tools",
+  "jobserver",
+  "libc",
+- "shlex",
++ "shlex 2.0.1",
++]
++
++[[package]]
++name = "cexpr"
++version = "0.6.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "6fac387a98bb7c37292057cffc56d62ecb629900026402633ae9160df93a8766"
++dependencies = [
++ "nom 7.1.3",
+ ]
+ 
+ [[package]]
+@@ -1209,6 +1238,17 @@
+ ]
+ 
+ [[package]]
++name = "clang-sys"
++version = "1.9.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "157a8ba7b480713b56f4c09fd13fc3e0a22a5dfab8097ba61cbc5feef950788a"
++dependencies = [
++ "glob",
++ "libc",
++ "libloading",
++]
++
++[[package]]
+ name = "clipboard-win"
+ version = "5.4.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1336,6 +1376,15 @@
+ ]
+ 
+ [[package]]
++name = "convert_case"
++version = "0.12.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b"
++dependencies = [
++ "unicode-segmentation",
++]
++
++[[package]]
+ name = "core-foundation"
+ version = "0.9.4"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1904,7 +1953,7 @@
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb"
+ dependencies = [
+- "convert_case",
++ "convert_case 0.10.0",
+  "proc-macro2",
+  "quote",
+  "rustc_version",
+@@ -2846,6 +2895,12 @@
+ ]
+ 
+ [[package]]
++name = "glob"
++version = "0.3.4"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
++
++[[package]]
+ name = "glow"
+ version = "0.17.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3425,6 +3480,15 @@
+ 
+ [[package]]
+ name = "itertools"
++version = "0.13.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
++dependencies = [
++ "either",
++]
++
++[[package]]
++name = "itertools"
+ version = "0.14.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"
+@@ -3787,6 +3851,12 @@
+ ]
+ 
+ [[package]]
++name = "minimal-lexical"
++version = "0.2.1"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
++
++[[package]]
+ name = "minisign-verify"
+ version = "0.3.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -3962,6 +4032,16 @@
+ 
+ [[package]]
+ name = "nom"
++version = "7.1.3"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a"
++dependencies = [
++ "memchr",
++ "minimal-lexical",
++]
++
++[[package]]
++name = "nom"
+ version = "8.0.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "df9761775871bdef83bee530e60050f7e54b1105350d6884eb0fb4f46c2f9405"
+@@ -4925,7 +5005,7 @@
+  "log",
+  "md-5",
+  "memchr",
+- "nom",
++ "nom 8.0.0",
+  "num-bigint-dig",
+  "num-traits",
+  "num_enum",
+@@ -5184,6 +5264,16 @@
+ checksum = "e8cf8e6a8aa66ce33f63993ffc4ea4271eb5b0530a9002db8455ea6050c77bfa"
+ 
+ [[package]]
++name = "prettyplease"
++version = "0.2.37"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b"
++dependencies = [
++ "proc-macro2",
++ "syn 2.0.119",
++]
++
++[[package]]
+ name = "primeorder"
+ version = "0.13.6"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -5692,6 +5782,7 @@
+ checksum = "7a4dcc7db1e888829a16605ecec1c3a9a77aced8f768f2edd8206aabfeeef5eb"
+ dependencies = [
+  "rquickjs-core",
++ "rquickjs-macro",
+ ]
+ 
+ [[package]]
+@@ -5706,11 +5797,27 @@
+ ]
+ 
+ [[package]]
++name = "rquickjs-macro"
++version = "0.15.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "81590547a29773caee283d5c11185a51d3f3e7b99a311276ec57ffdd15c18e14"
++dependencies = [
++ "convert_case 0.12.0",
++ "indexmap",
++ "proc-macro-crate",
++ "proc-macro2",
++ "quote",
++ "rquickjs-core",
++ "syn 3.0.6",
++]
++
++[[package]]
+ name = "rquickjs-sys"
+ version = "0.15.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "a0204d8d85764c3e52c58764a91cfcd962d4f3eeb7cba6f37f570e86d4c3a940"
+ dependencies = [
++ "bindgen",
+  "cc",
+ ]
+ 
+@@ -6227,6 +6334,12 @@
+ 
+ [[package]]
+ name = "shlex"
++version = "1.3.0"
++source = "registry+https://github.com/rust-lang/crates.io-index"
++checksum = "0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64"
++
++[[package]]
++name = "shlex"
+ version = "2.0.1"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+@@ -7968,7 +8081,7 @@
+ checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
+ dependencies = [
+  "fastrand",
+- "getrandom 0.4.3",
++ "getrandom 0.3.4",
+  "once_cell",
+  "rustix 1.1.6",
+  "windows-sys 0.61.2",
+@@ -8254,7 +8367,7 @@
+ checksum = "b8765b90061cba6c22b5831f675da109ae5561588290f9fa2317adab2714d5a6"
+ dependencies = [
+  "memchr",
+- "nom",
++ "nom 8.0.0",
+  "petgraph",
+ ]
+ 

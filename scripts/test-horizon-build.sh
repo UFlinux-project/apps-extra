@@ -49,10 +49,10 @@ grep -q -- '--bin horizon-server .*--bin horizon-official' calls
 MOCK
 for target in powerpc64le-alpine-linux-musl riscv64-alpine-linux-musl; do
     : >calls
-    HORIZON_CROSS_TARGET=$target busybox ash profiles 128 s "$target"
+    HORIZON_CROSS_TARGET=$target busybox ash profiles 16 s "$target"
 done
 for target in x86_64-alpine-linux-musl aarch64-alpine-linux-musl; do
     : >calls
-    busybox ash profiles 16 s "$target"
+    busybox ash profiles 1 s "$target"
 done
 echo "Horizon release profile checks passed"

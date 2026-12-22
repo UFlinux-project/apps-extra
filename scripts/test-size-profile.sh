@@ -17,8 +17,8 @@ for target in x86_64 aarch64 powerpc64le riscv64; do
 		cargo_target=$(printf '%s-alpine-linux-musl' "$target" | tr '[:lower:]-' '[:upper:]_')
 		test -x "$(printenv "CARGO_TARGET_${cargo_target}_LINKER")"
 		case "$target" in
-			powerpc64le|riscv64) test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 128 ;;
-			*) test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 16 ;;
+			powerpc64le|riscv64) test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 16 ;;
+			*) test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 1 ;;
 		esac
 	)
 done

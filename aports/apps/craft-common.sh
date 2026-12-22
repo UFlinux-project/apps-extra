@@ -9,9 +9,22 @@ _craft_target=${CRAFT_CROSS_TARGET:-$CTARGET}
 _craft_upstream=${_craft_upstream:-packaging/linux}
 _craft_hicolor=${_craft_hicolor:-assets/app-icon/hicolor}
 
-# Upstream stamps the AppStream release with the build date. Derive it once from
-# SOURCE_DATE_EPOCH so the package stays reproducible.
-_craft_date=$(date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y-%m-%d)
+# The nightly identity binds the version to its upstream date. Stable builds
+# use SOURCE_DATE_EPOCH for reproducible binary and AppStream metadata.
+_craft_release_date() {
+	if [ -n "${_craft_nightly:-}" ]; then
+		local nightly_date
+		nightly_date=$(printf '%s\n' "$_craft_nightly" |
+			sed -n 's/^.*-nightly\.\([0-9]\{4\}\)\([0-9]\{2\}\)\([0-9]\{2\}\)\..*$/\1-\2-\3/p')
+		if [ -z "$nightly_date" ]; then
+			printf 'Invalid nightly date in %s\n' "$_craft_nightly" >&2
+			return 1
+		fi
+		printf '%s\n' "$nightly_date"
+	else
+		date -u -d "@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y-%m-%d
+	fi
+}
 
 # The version lives in exactly one place upstream: [workspace.package] in the root
 # Cargo.toml. Fail loudly if our pkgver drifted from it (a mis-tagged release, or a
@@ -43,9 +56,10 @@ build() {
 	local CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$builddir/target}/$pkgname"
 	export CARGO_TARGET_DIR
 	export CARGO_NET_GIT_FETCH_WITH_CLI=true
-	local prefix
+	local prefix release_date
 	prefix=$(printf '%s' "$_craft_app" | tr '[:lower:]-' '[:upper:]_')
-	export "${prefix}_BUILD_SHA=$_commit" "${prefix}_BUILD_DATE=$_craft_date"
+	release_date=$(_craft_release_date) || return 1
+	export "${prefix}_BUILD_SHA=$_commit" "${prefix}_BUILD_DATE=$release_date"
 	if [ -n "${_craft_nightly:-}" ]; then
 		export "${prefix}_BUILD_CHANNEL=nightly-v1" "${prefix}_VERSION=$_craft_nightly"
 	fi
@@ -99,7 +113,9 @@ package() {
 	local metainfo="$pkgdir/usr/share/metainfo/$_craft_app_id.metainfo.xml"
 	mkdir -p "$pkgdir/usr/share/metainfo" || return 1
 	if [ -f "$_craft_upstream/$_craft_app_id.metainfo.xml.in" ]; then
-		sed -e "s/@VERSION@/${_craft_nightly:-$pkgver}/g" -e "s/@DATE@/$_craft_date/g" \
+		local release_date
+		release_date=$(_craft_release_date) || return 1
+		sed -e "s/@VERSION@/${_craft_nightly:-$pkgver}/g" -e "s/@DATE@/$release_date/g" \
 			"$_craft_upstream/$_craft_app_id.metainfo.xml.in" >"$metainfo" || return 1
 	else
 		install -Dm644 "$_craft_upstream/$_craft_app_id.metainfo.xml" "$metainfo" || return 1

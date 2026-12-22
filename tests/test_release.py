@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -23,6 +24,34 @@ collector = script("collect-packages")
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_build_date_matches_nightly_tag_even_when_built_later(self):
+        recipes = ROOT / "aports/apps"
+        shell = """
+            set -eu
+            export SOURCE_DATE_EPOCH=1797903845
+            startdir=$1
+            CTARGET=x86_64-alpine-linux-musl
+            srcdir=$startdir
+            . "$startdir/APKBUILD"
+            size_profile() { :; }
+            cargo() {
+                prefix=$(printf '%s' "$pkgname" | tr '[:lower:]' '[:upper:]')
+                printenv "${prefix}_BUILD_DATE"
+            }
+            build
+            _craft_release_date
+        """
+        for package, date, builds in (
+            ("loopcraft", "2026-12-21", 2),
+            ("stencilcraft", "2026-12-21", 1),
+            ("filmcraft", "2026-12-22", 1),
+        ):
+            with self.subTest(package=package):
+                result = subprocess.check_output(
+                    ["sh", "-c", shell, "test", str(recipes / package)], text=True,
+                )
+                self.assertEqual(result.splitlines(), [date] * (builds + 1))
+
     def test_initial_matrix_has_23_recipes_on_each_architecture(self):
         names = matrix.select("")
         self.assertEqual(len(names), 23)

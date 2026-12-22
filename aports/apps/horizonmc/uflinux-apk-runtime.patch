@@ -151,8 +151,9 @@
      let dir = version_dir(tag);
      #[cfg(target_os = "macos")]
      match crate::game_app::ensure(&dir) {
-@@ -4199,6 +4268,10 @@
+@@ -4199,7 +4268,11 @@
  pub fn releases_and_updates(
+     fresh: bool,
      on_releases: impl FnOnce(Result<Vec<Release>, String>),
  ) -> Result<Updates, String> {
 +    if APK_VERSION.is_some() {
@@ -160,7 +161,7 @@
 +        return Ok(Updates::default());
 +    }
      releases_and_updates_with(
-         release_list,
+         || release_list_with(fresh),
          installed,
 @@ -4268,6 +4341,9 @@
  /// Installs `tag` (or with "latest" the newest release, pre-releases left out). A manual install

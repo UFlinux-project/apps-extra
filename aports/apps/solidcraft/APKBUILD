@@ -1,0 +1,52 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=solidcraft
+pkgver=0.68.0
+pkgrel=0
+_tag=v0.68.0
+_commit=97d97b0cb535c328de0f4f559961b2e1be29ff61
+pkgdesc="Parametric 3D CAD"
+url="https://github.com/tangency-labs/solidcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	alsa-lib-dev
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	libx11-dev
+	libxcursor-dev
+	libxi-dev
+	libxkbcommon-dev
+	libxrandr-dev
+	lld23
+	llvm23
+	mesa-dev
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/tangency-labs/solidcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="solidcraft"
+_craft_crates="solidcraft solidcraft-cli"
+_craft_bins="solidcraft solidcraft-cli"
+_craft_app_id="io.tangencylabs.solidcraft"
+_craft_upstream="assets/platforms/linux"
+_craft_hicolor="assets/icons/app/linux/exports/hicolor"
+_craft_extra_desktop="${_craft_app_id}.workshop-links.desktop"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+c520299a3d6c710bed0b8900a4a108a471e31b7b3a714259f529512e6f6b36f6cd1e2db73bdb0881210e0dbf4b8dbf337718979c9234e3357734515699456939  solidcraft-97d97b0cb535c328de0f4f559961b2e1be29ff61.tar.gz
+"

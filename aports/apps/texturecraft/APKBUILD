@@ -1,0 +1,47 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=texturecraft
+pkgver=0.7.4
+pkgrel=0
+_tag=v0.7.4
+_commit=a9bcffc905db6ae3d9c421474ac21b5c3d692227
+pkgdesc="3D texture painting"
+url="https://github.com/storytold/texturecraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/texturecraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="texturecraft"
+_craft_crates="texturecraft texturecraft-cli"
+_craft_bins="texturecraft texturecraft-cli"
+_craft_app_id="ai.storyteller.texturecraft"
+_craft_man=yes
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+f098559fd4959b57a872e98333f01f1e49e1d40858dace8b4e4e6dce98c463c85ab03208193ca0dd7f9e9079f28d9d6dc641d05d53a9b27eca16a4de829ae660  texturecraft-a9bcffc905db6ae3d9c421474ac21b5c3d692227.tar.gz
+"

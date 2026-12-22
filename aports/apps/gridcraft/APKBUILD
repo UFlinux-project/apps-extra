@@ -1,0 +1,50 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=gridcraft
+pkgver=0.20.0
+pkgrel=1
+_tag=v0.20.0
+_commit=fc9fd456b70041e7beced6d295085b83349c3ea3
+pkgdesc="Spreadsheets and data"
+url="https://github.com/storytold/gridcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/gridcraft/tar.gz/$_commit
+	sandbox-linux.patch"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="gridcraft"
+_craft_crates="gridcraft gridcraft-cli"
+_craft_bins="gridcraft gridcraft-cli"
+_craft_app_id="ai.storyteller.gridcraft"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+7ca61dcb5164d66b72fe1d622d5201bdf67caf6627a4d6dd3ca7432702fd9d1ecff89fa42529f446ed9b2c98bdb908bba6a2bb441ba6cf19b902c5a3c7bb99f2  gridcraft-fc9fd456b70041e7beced6d295085b83349c3ea3.tar.gz
+af9cb8ed35643fd9277ed337c8cfd6fbdd5febce71106680e47bc88d18b19852dde026c16dca6940fd15691808f8b474e4e7f32995f74f06c55b149794da5057  sandbox-linux.patch
+"

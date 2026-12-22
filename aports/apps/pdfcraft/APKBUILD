@@ -1,0 +1,46 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=pdfcraft
+pkgver=0.23.2
+pkgrel=1
+_tag=v0.23.2
+_commit=1955e5635f37405e001a086eb00f06762d3296a7
+pkgdesc="Reading, organizing and protecting PDFs"
+url="https://github.com/storytold/pdfcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/pdfcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="pdfcraft"
+_craft_crates="pdfcraft pdfcraft-cli"
+_craft_bins="pdfcraft pdfcraft-cli"
+_craft_app_id="ai.storyteller.pdfcraft"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+8fbb64417d15998cf9df64a2734c82bbb2ce3a4935da9bc7d7e4e6180bf161b6ad2e0c26bb1ce8863b3e55d0aef83c8296a6a89270dae9aae5e0fb9d88e56bf4  pdfcraft-1955e5635f37405e001a086eb00f06762d3296a7.tar.gz
+"

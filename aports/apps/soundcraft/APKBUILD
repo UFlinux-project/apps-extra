@@ -1,0 +1,48 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=soundcraft
+pkgver=0.21.0
+pkgrel=1
+_tag=v0.21.0
+_commit=8e700934fd37f74377b21d8625329ac517012e54
+pkgdesc="Recording, editing and mixing audio"
+url="https://github.com/storytold/soundcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	alsa-lib-dev
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/soundcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="soundcraft"
+_craft_crates="soundcraft soundcraft-cli"
+_craft_bins="soundcraft soundcraft-cli"
+_craft_app_id="ai.storyteller.soundcraft"
+_craft_man=yes
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+8a6d2682425908b81388fb7b4f32d47cc10fcf2fd72545da988bb87b2a89ca9978277d32bfc74ca59320e2ab7294f807c5cfac783428013425850ebdaefc5a70  soundcraft-8e700934fd37f74377b21d8625329ac517012e54.tar.gz
+"

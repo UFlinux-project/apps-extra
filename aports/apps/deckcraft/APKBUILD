@@ -1,0 +1,45 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=deckcraft
+pkgver=0.20.0
+pkgrel=1
+_tag=v0.20.0
+_commit=99f845c691382f9d6e38d224cd19b617ac49096d
+pkgdesc="Presentations and slide shows"
+url="https://github.com/storytold/deckcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	alsa-lib-dev
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/deckcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="deckcraft"
+_craft_crates="deckcraft deckcraft-cli"
+_craft_bins="deckcraft deckcraft-cli"
+_craft_app_id="ai.storyteller.deckcraft"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+dffc330eaeede9fb4a2f1787e0ba0816626181fd2269987f5fa09f61370660e4fdfc1d3b453f334940185eb8cb32d953cc34a0729a244811d9b78a69e9ee6631  deckcraft-99f845c691382f9d6e38d224cd19b617ac49096d.tar.gz
+"

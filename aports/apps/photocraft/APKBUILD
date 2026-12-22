@@ -1,0 +1,52 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=photocraft
+pkgver=0.24.6
+pkgrel=0
+_tag=v0.24.6
+_commit=3d66f4ef4448acd3ff969884df052d4b8cacf2f7
+pkgdesc="Image editing"
+url="https://github.com/storytold/photocraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	libdrm-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	mesa-dev
+	openssl-dev
+	perl
+	pipewire-dev
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/photocraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="photocraft"
+_craft_crates="photocraft photocraft-cli"
+_craft_bins="photocraft photocraft-cli"
+_craft_app_id="ai.storyteller.photocraft"
+_craft_features="heif"
+_craft_man=yes
+_craft_doc_features=heif
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+1da1748c561da9b2fdf2f409fcd876fbfae7350964c29d6b20cd9bfb5d7fee4739087186e64ed820dc94bc579a6893688fdef780f59a2c3af8c0d602ba28bd85  photocraft-3d66f4ef4448acd3ff969884df052d4b8cacf2f7.tar.gz
+"

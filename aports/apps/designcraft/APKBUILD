@@ -1,0 +1,47 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=designcraft
+pkgver=0.23.0
+pkgrel=0
+_tag=v0.23.0
+_commit=e5000ffe675b4e0fc1b992e2ae81367c9e4034f3
+pkgdesc="Page layout and publishing"
+url="https://github.com/storytold/designcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/designcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="designcraft"
+_craft_crates="designcraft designcraft-cli"
+_craft_bins="designcraft designcraft-cli"
+_craft_app_id="ai.storyteller.designcraft"
+_craft_man=yes
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+bc13d7d375b20a4edefc6bba8036591843becf89da5dc32a694f03cecd1d65b940eefceac32918cf6a12cd1065927168f8fd0ea12047e85b8a5ec24ba92e4c81  designcraft-e5000ffe675b4e0fc1b992e2ae81367c9e4034f3.tar.gz
+"

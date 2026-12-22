@@ -1,0 +1,49 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=filmcraft
+pkgver=0.21.1
+pkgrel=0
+_tag=v0.21.1
+_commit=b2853f13f27f3bafdaf96666f9c5f121bf98f7df
+pkgdesc="Video editing, color and sound"
+url="https://github.com/storytold/filmcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	alsa-lib-dev
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/filmcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="filmcraft"
+_craft_crates="filmcraft filmcraft-cli"
+_craft_bins="filmcraft filmcraft-cli"
+_craft_app_id="ai.storyteller.filmcraft"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+f7b56746126becbe98f4ed946d7465035a6db1e733292c00aa058cbbe1036c3176564419a9a04108644c15e997d56fcd47ef5ce1b2e03711a22dcc3f28d993a0  filmcraft-b2853f13f27f3bafdaf96666f9c5f121bf98f7df.tar.gz
+"

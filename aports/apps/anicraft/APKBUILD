@@ -1,0 +1,48 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=anicraft
+pkgver=0.3.0
+pkgrel=1
+_tag=v0.3.0
+_commit=e2e8a68d6791d088553fb295d6820f2eb72015b7
+pkgdesc="2D vector animation"
+url="https://github.com/storytold/anicraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	alsa-lib-dev
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/anicraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="anicraft"
+_craft_crates="anicraft anicraft-cli"
+_craft_bins="anicraft anicraft-cli"
+_craft_app_id="ai.storyteller.anicraft"
+_craft_man=yes
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+ce0281b849a749ff09da12b0339785868a388221de0a36b0e43d8e037f3414513fdebc6b5b1bb6ce72b2a904cdc7980052769fb4d89e1ce58a81c1958eded0e3  anicraft-e2e8a68d6791d088553fb295d6820f2eb72015b7.tar.gz
+"

@@ -1,0 +1,46 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=materialcraft
+pkgver=0.5.0
+pkgrel=0
+_tag=v0.5.0
+_commit=c913d46dd0d04061be13b885212dc366e6a89123
+pkgdesc="Procedural material design"
+url="https://github.com/storytold/materialcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	glib-dev
+	gtk+3.0-dev
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/materialcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="materialcraft"
+_craft_crates="materialcraft materialcraft-cli"
+_craft_bins="materialcraft materialcraft-cli"
+_craft_app_id="ai.storyteller.materialcraft"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+055b4ffce18c036a852176cf4d88b1bfd5029e12e4cabbda53c609588682ea547f343073dc3ab6f0123709b426efeb37c6ca5e271a408808c92628f491d876c2  materialcraft-c913d46dd0d04061be13b885212dc366e6a89123.tar.gz
+"

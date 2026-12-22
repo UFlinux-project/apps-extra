@@ -1,0 +1,48 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=lightcraft
+pkgver=0.23.0
+pkgrel=0
+_tag=v0.23.0
+_commit=4ddea79fae78d10b3d2b86ac108a26fa9ed01581
+pkgdesc="Photo library and raw development"
+url="https://github.com/storytold/lightcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="MIT OR Apache-2.0"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	dbus-dev
+	desktop-file-utils
+	fontconfig-dev
+	freetype-dev
+	git
+	libx11-dev
+	libxkbcommon-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/lightcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="lightcraft"
+_craft_crates="lightcraft lightcraft-cli"
+_craft_bins="lightcraft lightcraft-cli"
+_craft_app_id="ai.storyteller.lightcraft"
+_craft_features="lightcraft/heif,lightcraft-cli/heif"
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+sha512sums="
+bc0d3e27e868f24786d89293700c299f879f758bbf5233aa4c9bd3004a9a1d798b33df70a4379c6111f7c607a9541b1becdfb6fc16a3812ba417f626633d1c00  lightcraft-4ddea79fae78d10b3d2b86ac108a26fa9ed01581.tar.gz
+"

@@ -1,0 +1,22 @@
+{
+  "x86_64": {
+    "runner": "ubuntu-26.04",
+    "qemu_user": "x86_64",
+    "machine": "q35"
+  },
+  "aarch64": {
+    "runner": "ubuntu-26.04-arm",
+    "qemu_user": "aarch64",
+    "machine": "virt"
+  },
+  "ppc64le": {
+    "runner": "ubuntu-26.04",
+    "qemu_user": "ppc64le",
+    "machine": "pseries"
+  },
+  "riscv64": {
+    "runner": "ubuntu-26.04",
+    "qemu_user": "riscv64",
+    "machine": "virt"
+  }
+}

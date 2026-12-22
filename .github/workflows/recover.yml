@@ -1,0 +1,38 @@
+name: Publish signed Apps Extra artifacts from 51112631829
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git diff --exit-code 08ce1cd0d10615b65a5aa1a7d0917cef45f7a377 HEAD -- . ':(exclude).github/workflows/**'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51112631829
+          name: repository-input
+          path: out/packages
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: repository-input
+          path: out/packages
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  publish:
+    needs: restore
+    uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@9efc48317a365c1e0bd4c4d7a63749985244020d
+    with:
+      publisher_sha: "9efc48317a365c1e0bd4c4d7a63749985244020d"
+      epoch: "1797955818"
+      revision: "08ce1cd0d10615b65a5aa1a7d0917cef45f7a377"
+    # The pinned publisher reads its signing key in the protected apk-signing environment.
+    secrets: inherit

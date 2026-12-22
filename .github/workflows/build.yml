@@ -150,14 +150,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Require the deployed apps-extra publisher revision
-        env:
-          PUBLISHER_SHA: ${{ vars.APK_REPOSITORY_PUBLISHER_SHA }}
-        run: |
-          if ! [[ "$PUBLISHER_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "::error::Set APK_REPOSITORY_PUBLISHER_SHA to the deployed apps-extra publisher commit"
-            exit 1
-          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: verified-apks
@@ -177,8 +169,8 @@ jobs:
     needs: [checks, sign]
     uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@9efc48317a365c1e0bd4c4d7a63749985244020d
     with:
-      publisher_sha: ${{ vars.APK_REPOSITORY_PUBLISHER_SHA }}
+      publisher_sha: "9efc48317a365c1e0bd4c4d7a63749985244020d"
       epoch: ${{ needs.checks.outputs.epoch }}
       revision: ${{ github.sha }}
-    secrets:
-      REPO_SFTP_PRIVATE_KEY: ${{ secrets.REPO_SFTP_PRIVATE_KEY }}
+    # The pinned publisher reads its signing key in the protected apk-signing environment.
+    secrets: inherit

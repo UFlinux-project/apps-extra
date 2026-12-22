@@ -53,6 +53,21 @@ architectures before signing. Keep `publish` off for validation runs.
 
 The first publication needs the full catalog. The origin switches HorizonMC
 ownership and publishes the new launcher and client in the same snapshot. Set
-`APPS_EXTRA_UPDATES_ENABLED=true` after that first publication to enable the
-daily upstream HorizonMC update and publication. See the
-[publisher setup and cutover](https://github.com/UFlinux-project/uflinux/blob/main/docs/github-setup.md).
+`APPS_EXTRA_UPDATES_ENABLED=true` after that first publication to enable
+daily source updates for the Craft apps and HorizonMC. The workflow commits
+verified pins and dispatches builds of the changed packages on all four
+architectures. The existing feed is updated when the selected builds all pass.
+See the [publisher setup and cutover](https://github.com/UFlinux-project/uflinux/blob/main/docs/github-setup.md).
+
+The updater tracks stable upstream releases. LoopCraft and StencilCraft keep
+their pinned nightly until a stable release reaches the pinned version.
+A source archive that fails validation or breaks a downstream patch needs
+manual attention. Its existing pin is kept while other apps can update.
+
+Use the workflow's **dry run** input to preview available updates, or run the
+Craft updater locally.
+
+```sh
+python3 scripts/update-craft-apps.py --dry-run
+python3 scripts/update-craft-apps.py --app photocraft
+```

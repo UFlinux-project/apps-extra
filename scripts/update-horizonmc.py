@@ -8,20 +8,19 @@ import json
 import os
 from pathlib import Path
 import re
-import stat
 import subprocess
 import sys
 import tarfile
-import tempfile
 import tomllib
 import urllib.request
+
+from source_pins import COMMIT, check_patches, replace_recipe, tagged_commit
 
 RECIPE = Path(__file__).resolve().parents[1] / "aports/apps/horizonmc/APKBUILD"
 REPO = "0CYBER/horizon-free"
 RELEASE = f"https://api.github.com/repos/{REPO}/releases/latest"
 ARCHIVE = f"https://codeload.github.com/{REPO}/tar.gz/"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
-COMMIT = r"[0-9a-f]{40}"
 
 
 def fetch(url, token=None):
@@ -41,39 +40,6 @@ def latest_version():
     return match[1]
 
 
-def tagged_commit(version):
-    tag = f"refs/tags/launcher@{version}"
-    peeled = tag + "^{}"
-    result = subprocess.run(
-        ["git", "ls-remote", "--exit-code", f"https://github.com/{REPO}.git", tag, peeled],
-        check=True, capture_output=True, text=True, timeout=120)
-    refs = {ref: sha for sha, ref in (line.split("\t") for line in result.stdout.splitlines())}
-    commit = refs.get(peeled) or refs.get(tag, "")
-    if not re.fullmatch(COMMIT, commit):
-        raise ValueError(f"could not resolve launcher@{version} to a commit")
-    return commit
-
-
-def check_patches(archive, commit):
-    """Apply the recipe patches in order before accepting a new source pin."""
-    sources = re.search(r'^source="([^"]+)"', RECIPE.read_text(), re.M)[1].split()
-    with tempfile.TemporaryDirectory() as work:
-        for name in sources:
-            if not name.endswith(".patch"):
-                continue
-            patch = RECIPE.parent / name
-            for target in re.findall(r"^--- a/(\S+)", patch.read_text(), re.M):
-                path = Path(work) / target
-                if Path(target).is_absolute() or ".." in Path(target).parts:
-                    raise ValueError(f"Invalid patch path: {target}")
-                if not path.exists():
-                    member = archive.getmember(f"horizon-free-{commit}/{target}")
-                    if not member.isfile():
-                        raise ValueError(f"Expected regular file: {target}")
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(archive.extractfile(member).read())
-            subprocess.run(["git", "apply", str(patch)], cwd=work, check=True)
-
 
 def source_checksum(commit, version):
     blob = fetch(ARCHIVE + commit)
@@ -92,7 +58,7 @@ def source_checksum(commit, version):
                 targets.add(config["package"]["name"])
             if config["package"]["name"] != crate or binary not in targets:
                 raise ValueError(f"{crate} does not provide the expected {binary} binary")
-        check_patches(archive, commit)
+        check_patches(archive, f"horizon-free-{commit}", RECIPE)
     if package.get("name") != "horizon-launcher" or package.get("version") != version:
         raise ValueError(f"{path} does not describe launcher version {version}")
     return hashlib.sha512(blob).hexdigest()
@@ -121,24 +87,14 @@ def update(check):
         print(f"current    horizonmc {old_version}-r{old_revision}")
         return 0
 
-    commit = tagged_commit(version)
+    commit = tagged_commit(REPO, f"launcher@{version}")
     checksum = source_checksum(commit, version)
     if not check:
         updated = text.replace(archive_line[0], f"{checksum}  horizon-free-{commit}.tar.gz", 1)
         for name, new in (("pkgver", version), ("pkgrel", "0"), ("_commit", commit)):
             updated = re.sub(rf"^{name}={re.escape(fields[name])}$",
                              f"{name}={new}", updated, count=1, flags=re.M)
-        if RECIPE.read_text() != text:
-            raise ValueError("APKBUILD changed during the update")
-        fd, name = tempfile.mkstemp(dir=RECIPE.parent, suffix=".tmp")
-        temporary = Path(name)
-        try:
-            with os.fdopen(fd, "w") as handle:
-                handle.write(updated)
-            temporary.chmod(stat.S_IMODE(RECIPE.stat().st_mode))
-            temporary.replace(RECIPE)
-        finally:
-            temporary.unlink(missing_ok=True)
+        replace_recipe(RECIPE, text, updated)
 
     print(f"updated    horizonmc {old_version}-r{old_revision} -> {version}-r0 "
           "(pkgver, pkgrel, _commit, sha512sums)")

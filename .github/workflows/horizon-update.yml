@@ -1,48 +1,76 @@
-name: Update the HorizonMC source pin
+name: Check for Apps Extra upstream updates
 
 on:
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report available updates without changing recipes or publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: horizonmc-update
+  group: apps-extra-update
   cancel-in-progress: false
 
 jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     permissions:
       contents: write
       actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: ${{ vars.APPS_EXTRA_UPDATES_ENABLED == 'true' }}
-      - name: Check the pin before the first publication
-        if: vars.APPS_EXTRA_UPDATES_ENABLED != 'true'
+          fetch-depth: 0
+          persist-credentials: ${{ vars.APPS_EXTRA_UPDATES_ENABLED == 'true' && !inputs.dry_run }}
+      - name: Check for upstream releases
         env:
+          CHECK_ONLY: ${{ vars.APPS_EXTRA_UPDATES_ENABLED != 'true' || inputs.dry_run }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/update-horizonmc.py --check ||
-            echo "::warning::HorizonMC pin verification needs attention"
-      - name: Refresh and build the HorizonMC pair
-        if: vars.APPS_EXTRA_UPDATES_ENABLED == 'true'
+          craft_args=()
+          horizon_args=()
+          if [ "$CHECK_ONLY" = true ]; then
+            craft_args+=(--dry-run)
+            horizon_args+=(--check)
+          fi
+          log="$RUNNER_TEMP/upstream-updates.log"
+          python3 scripts/update-craft-apps.py "${craft_args[@]}" >"$log" 2>&1 ||
+            echo "::warning::Some Craft source pins need attention. See the update log."
+          python3 scripts/update-horizonmc.py "${horizon_args[@]}" >>"$log" 2>&1 ||
+            echo "::warning::HorizonMC pin verification needs attention."
+          cat "$log"
+          {
+            echo '### Upstream updates'
+            echo
+            echo '~~~text'
+            cat "$log"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit and build updated packages
+        if: vars.APPS_EXTRA_UPDATES_ENABLED == 'true' && !inputs.dry_run
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/update-horizonmc.py
-          if git diff --quiet -- aports/apps/horizonmc; then
+          if git diff --quiet -- 'aports/apps/*/APKBUILD'; then
             exit 0
           fi
+          python3 scripts/check-distfiles.py
+          packages=$(git diff --name-only -- 'aports/apps/*/APKBUILD' |
+            cut -d/ -f3 | sort -u | paste -sd, -)
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- aports/apps/horizonmc
-          git commit -m 'Update the HorizonMC source pin'
+          git add -- 'aports/apps/*/APKBUILD'
+          git commit -m 'Update Apps Extra source pins'
+          git fetch origin main
+          git rebase FETCH_HEAD
           git push origin HEAD:main
-          gh workflow run build.yml --ref main -f packages=horizonmc -F publish=true
+          gh workflow run build.yml --ref main -f packages="$packages" -F publish=true
+          echo "Dispatched builds for \`$packages\` on all four architectures." >> "$GITHUB_STEP_SUMMARY"

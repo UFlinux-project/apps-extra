@@ -53,6 +53,6 @@ for target in powerpc64le-alpine-linux-musl riscv64-alpine-linux-musl; do
 done
 for target in x86_64-alpine-linux-musl aarch64-alpine-linux-musl; do
     : >calls
-    busybox ash profiles 1 s "$target"
+    busybox ash profiles 4 s "$target"
 done
 echo "Horizon release profile checks passed"

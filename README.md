@@ -4,7 +4,8 @@ Secondary applications for UFLinux. This repository maintains 23 apps from
 the ArtCraft Launcher catalog and the HorizonMC launcher and client. Packages
 are built from source for `x86_64`, `aarch64`, `ppc64le` and `riscv64`.
 The release profile uses Cargo `opt-level=s` and ThinLTO, with Clang
-`-Os -flto=thin` for bundled C and C++.
+`-Os -flto=thin` for bundled C and C++. Rust uses 4 codegen units on `x86_64`
+and `aarch64` and 16 on `ppc64le` and `riscv64`.
 
 ## Install
 

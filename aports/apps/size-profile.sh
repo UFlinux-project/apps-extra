@@ -7,7 +7,7 @@ size_profile() {
 	export CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=thin
 	case "$target" in
 		powerpc64le-*|riscv64-*) export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 ;;
-		*) export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 ;;
+		*) export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 ;;
 	esac
 	unset CARGO_ENCODED_RUSTFLAGS
 	export RUSTFLAGS="-C target-feature=-crt-static -C linker=clang -C link-arg=-fuse-ld=lld -C link-arg=-Os"

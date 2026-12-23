@@ -29,9 +29,9 @@ jobs:
 
   publish:
     needs: restore
-    uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@c7c51c449d44cf7de76697bd18f00f4c97c20491
+    uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@dcfe4d7aec50351d93b579f1822cb445374dc824
     with:
-      publisher_sha: "c7c51c449d44cf7de76697bd18f00f4c97c20491"
+      publisher_sha: "dcfe4d7aec50351d93b579f1822cb445374dc824"
       epoch: "1797955818"
       revision: "08ce1cd0d10615b65a5aa1a7d0917cef45f7a377"
     # The pinned publisher reads its signing key in the protected apk-signing environment.

@@ -30,13 +30,13 @@ def request(url, token=None):
     return urllib.request.urlopen(req, timeout=120)
 
 
-def latest_version(repo, nightly):
+def latest_version(repo, prerelease):
     try:
         with request(f"https://api.github.com/repos/{repo}/releases/latest",
                      os.environ.get("GITHUB_TOKEN")) as response:
             release = json.load(response)
     except urllib.error.HTTPError as error:
-        if error.code == 404 and nightly:
+        if error.code == 404 and prerelease:
             return None
         raise
     tag = release["tag_name"]
@@ -82,20 +82,21 @@ def update(recipe, dry_run):
     name = field(text, "pkgname", re.escape(recipe.parent.name))
     url = field(text, "url", rf'"https://github\.com/{REPO}"')
     repo = url.strip('"').removeprefix("https://github.com/")
-    tag = field(text, "_tag", rf"(?:v{VERSION}|{NIGHTLY})")
+    tag = field(text, "_tag", rf"(?:v{VERSION}|{NIGHTLY}|snapshot)")
     nightly = re.fullmatch(NIGHTLY, tag)
-    old_version = nightly[1] if nightly else tag[1:]
-    pkgver = field(text, "pkgver", rf"{re.escape(old_version)}" + (r"_pre[0-9]+" if nightly else ""))
+    prerelease = nightly is not None or tag == "snapshot"
+    old_version = field(text, "_craft_version", VERSION) if prerelease else tag[1:]
+    pkgver = field(text, "pkgver", re.escape(old_version) + (r"_pre[0-9]+" if prerelease else ""))
     revision = field(text, "pkgrel", r"[0-9]+")
     old_commit = field(text, "_commit", COMMIT)
     checksum_line = re.search(rf"^[0-9a-f]{{128}}  {re.escape(name)}-{old_commit}\.tar\.gz$", text, re.M)
     if not checksum_line:
         raise ValueError("missing pinned archive checksum")
-    version = latest_version(repo, nightly is not None)
+    version = latest_version(repo, prerelease)
     if version is None or tuple(map(int, version.split("."))) < tuple(map(int, old_version.split("."))):
         print(f"kept {name} {pkgver}-r{revision} (no newer stable release)")
         return
-    if version == old_version and not nightly:
+    if version == old_version and not prerelease:
         print(f"current {name} {pkgver}-r{revision}")
         return
     commit = tagged_commit(repo, f"v{version}")
@@ -103,7 +104,7 @@ def update(recipe, dry_run):
     updated = text.replace(checksum_line[0], f"{checksum}  {name}-{commit}.tar.gz", 1)
     for key, value in (("pkgver", version), ("pkgrel", "0"), ("_tag", f"v{version}"), ("_commit", commit)):
         updated = re.sub(rf"^{key}=.*$", f"{key}={value}", updated, count=1, flags=re.M)
-    if nightly:
+    if prerelease:
         updated = re.sub(r"^_craft_(?:version|nightly)=.*\n", "", updated, flags=re.M)
     if not dry_run:
         replace_recipe(recipe, text, updated)

@@ -1,0 +1,67 @@
+# Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
+pkgname=boxcraft
+pkgver=0.1.0_pre202612230347
+pkgrel=0
+_tag=snapshot
+_commit=999561db0c52b477cde69846bf72cffd5b748185
+pkgdesc="Virtual machine manager with guided guest setup"
+url="https://github.com/storytold/boxcraft"
+arch="x86_64 aarch64 ppc64le riscv64"
+license="(MIT OR Apache-2.0) AND GPL-2.0-or-later"
+options="net !check"
+makedepends="
+	appstream
+	cargo
+	clang23
+	clang23-libclang
+	cmake
+	desktop-file-utils
+	git
+	libx11-dev
+	libxcursor-dev
+	libxi-dev
+	libxkbcommon-dev
+	libxrandr-dev
+	lld23
+	llvm23
+	openssl-dev
+	perl
+	pkgconf
+	rust
+	samurai
+	wayland-dev
+	"
+depends="ca-certificates font-dejavu hicolor-icon-theme wayland-libs-egl libxkbcommon"
+if [ "$CARCH" = x86_64 ]; then
+	depends="$depends openssl ovmf qemu-audio-pa qemu-hw-display-virtio-vga qemu-img qemu-system-x86_64 qemu-ui-sdl seabios xorriso"
+fi
+subpackages="$pkgname-doc"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/boxcraft/tar.gz/$_commit"
+builddir="$srcdir/$pkgname-$_commit"
+_craft_app="$pkgname"
+_craft_main="boxcraft"
+_craft_crates="boxcraft boxcraft-cli boxcraft-server"
+_craft_bins="boxcraft boxcraft-cli boxcraft-server"
+_craft_app_id="ai.storyteller.boxcraft"
+_craft_version=0.1.0
+# shellcheck source=/dev/null
+. "$startdir/../craft-common.sh"
+
+package() {
+	_craft_package || return 1
+	local runtime="$pkgdir/usr/lib/boxcraft" exe
+	install -d "$runtime/osinfo-db" || return 1
+	for exe in $_craft_bins; do
+		mv "$pkgdir/usr/bin/$exe" "$runtime/$exe" || return 1
+		ln -s "../lib/boxcraft/$exe" "$pkgdir/usr/bin/$exe" || return 1
+	done
+	install -m644 crates/io/assets/osinfo-db/*.tar.xz "$runtime/osinfo-db/" || return 1
+	install -Dm644 crates/io/assets/osinfo-db/LICENSE \
+		"$pkgdir/usr/share/doc/$pkgname/LICENSE-osinfo-db" || return 1
+	install -Dm644 crates/io/assets/osinfo-db/UPSTREAM.md \
+		"$pkgdir/usr/share/doc/$pkgname/osinfo-db.md"
+}
+
+sha512sums="
+d6b6a4c1eb92d344ed25cfea43e77849a299c61de2272a9e0763a6649a7d227899cdf58b92e5513441a4b0e4ea16909cca6b766013f430f2764d37a7f4708e46  boxcraft-999561db0c52b477cde69846bf72cffd5b748185.tar.gz
+"

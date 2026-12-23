@@ -52,12 +52,13 @@ class ReleaseTests(unittest.TestCase):
                 )
                 self.assertEqual(result.splitlines(), [date] * (builds + 1))
 
-    def test_initial_matrix_has_23_recipes_on_each_architecture(self):
+    def test_matrix_has_every_recipe_on_each_architecture(self):
         names = matrix.select("")
-        self.assertEqual(len(names), 23)
+        self.assertEqual(len(names), 24)
+        self.assertIn("boxcraft", names)
         self.assertNotIn("artcraft-launcher", names)
         self.assertIn("horizonmc", names)
-        self.assertEqual(len(matrix.matrix(names)["include"]), 92)
+        self.assertEqual(len(matrix.matrix(names)["include"]), 96)
         with self.assertRaisesRegex(SystemExit, "Unknown recipes"):
             matrix.select("artcraft-launcher")
 

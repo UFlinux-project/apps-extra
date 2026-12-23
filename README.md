@@ -1,6 +1,6 @@
 # UFLinux Apps Extra
 
-Secondary applications for UFLinux. This repository maintains the 22 apps in
+Secondary applications for UFLinux. This repository maintains 23 apps from
 the ArtCraft Launcher catalog and the HorizonMC launcher and client. Packages
 are built from source for `x86_64`, `aarch64`, `ppc64le` and `riscv64`.
 The release profile uses Cargo `opt-level=s` and ThinLTO, with Clang
@@ -19,9 +19,14 @@ pulls in the matching `horizonmc-client` package automatically. The APK signing
 key and setup steps are covered in the
 [UFLinux APK v3 guide](https://github.com/UFlinux-project/uflinux/blob/main/docs/apkv3.md).
 
+BoxCraft ships the manager, CLI, and server on all four architectures.
+The pinned upstream Linux backend can start virtual machines on `x86_64`
+with KVM. The other Linux builds provide the management tools.
+
 ## Build
 
-Each recipe under `aports/apps` pins an upstream tag, commit and archive SHA-512.
+Each recipe under `aports/apps` pins an upstream commit and archive SHA-512.
+BoxCraft uses a pinned source snapshot until upstream tags a release.
 StencilCraft and LoopCraft use pinned nightly source because upstream has yet
 to tag stable releases. The shared helper installs upstream desktop entries,
 icons, licenses, and the binaries listed by the recipe.
@@ -59,8 +64,8 @@ verified pins and dispatches builds of the changed packages on all four
 architectures. The existing feed is updated when the selected builds all pass.
 See the [publisher setup and cutover](https://github.com/UFlinux-project/uflinux/blob/main/docs/github-setup.md).
 
-The updater tracks stable upstream releases. LoopCraft and StencilCraft keep
-their pinned nightly until a stable release reaches the pinned version.
+The updater tracks stable upstream releases. BoxCraft, LoopCraft and StencilCraft
+keep their pinned preview until a stable release reaches the pinned version.
 A source archive that fails validation or breaks a downstream patch needs
 manual attention. Its existing pin is kept while other apps can update.
 

@@ -84,6 +84,10 @@ build() {
 }
 
 package() {
+	_craft_package
+}
+
+_craft_package() {
 	local bin
 	# Respect an out-of-tree CARGO_TARGET_DIR: the CI driver points it at a
 	# bind-mounted cache so incremental rebuilds survive between runs.

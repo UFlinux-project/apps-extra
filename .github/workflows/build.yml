@@ -167,9 +167,9 @@ jobs:
 
   publish:
     needs: [checks, sign]
-    uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@9efc48317a365c1e0bd4c4d7a63749985244020d
+    uses: UFlinux-project/uflinux/.github/workflows/publish-apk.yml@c7c51c449d44cf7de76697bd18f00f4c97c20491
     with:
-      publisher_sha: "9efc48317a365c1e0bd4c4d7a63749985244020d"
+      publisher_sha: "c7c51c449d44cf7de76697bd18f00f4c97c20491"
       epoch: ${{ needs.checks.outputs.epoch }}
       revision: ${{ github.sha }}
     # The pinned publisher reads its signing key in the protected apk-signing environment.

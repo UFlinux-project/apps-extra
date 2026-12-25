@@ -21,6 +21,8 @@ RECIPES = Path(__file__).resolve().parents[1] / "aports/apps"
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 REPO = r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+"
 NIGHTLY = rf"v({VERSION})-nightly\.[0-9]{{8}}\.[0-9]+\.[0-9]+\.g[0-9a-f]{{12}}"
+I18N_SOURCE = ('craft-i18n-$_craft_i18n_commit.tar.gz::'
+               'https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit')
 
 
 def request(url, token=None):
@@ -67,7 +69,55 @@ def validate_archive(recipe, repo, commit, version):
             if not archive.getmember(f"{root}/Cargo.lock").isfile():
                 raise ValueError("Cargo.lock is not a regular file")
             check_patches(archive, root, recipe)
-    return checksum
+            try:
+                pin = archive.getmember(f"{root}/craft-i18n.rev")
+            except KeyError:
+                return checksum, None
+            if not pin.isfile() or pin.size > 256:
+                raise ValueError("invalid craft-i18n.rev")
+            with archive.extractfile(pin) as contents:
+                revision = contents.read().decode().strip()
+            if not re.fullmatch(COMMIT, revision):
+                raise ValueError("invalid craft-i18n.rev commit")
+    return checksum, revision
+
+
+def locale_checksum(name, revision):
+    url = f"https://codeload.github.com/storytold/craft-i18n/tar.gz/{revision}"
+    with tempfile.TemporaryFile() as archive_file:
+        with request(url) as response:
+            shutil.copyfileobj(response, archive_file)
+        archive_file.seek(0)
+        digest = hashlib.file_digest(archive_file, "sha512").hexdigest()
+        archive_file.seek(0)
+        expected = re.compile(rf"craft-i18n-{revision}/locales/[^/]+/{re.escape(name)}\.tsv")
+        with tarfile.open(fileobj=archive_file, mode="r:gz") as archive:
+            if not any(member.isfile() and member.size and expected.fullmatch(member.name)
+                       for member in archive):
+                raise ValueError(f"craft-i18n {revision} has no catalog for {name}")
+    return digest
+
+
+def update_locales(text, name, revision, archive_sum):
+    pin = re.search(rf"^_craft_i18n_commit=({COMMIT})$", text, re.M)
+    if revision is None or (pin and revision == pin[1]):
+        return text
+    checksum = locale_checksum(name, revision)
+    new_sum = f"{checksum}  craft-i18n-{revision}.tar.gz"
+    pin_line = f"_craft_i18n_commit={revision}"
+    if pin:
+        old_sum = re.search(rf"^[0-9a-f]{{128}}  craft-i18n-{pin[1]}\.tar\.gz$", text, re.M)
+        if not old_sum:
+            raise ValueError("missing craft-i18n archive checksum")
+        return text.replace(pin[0], pin_line, 1).replace(old_sum[0], new_sum, 1)
+
+    source = re.search(r'^source="[^"\n]+', text, re.M)
+    commit = re.search(rf"^_commit={COMMIT}$", text, re.M)
+    if not source or not commit:
+        raise ValueError("cannot add craft-i18n to recipe source list")
+    return (text.replace(commit[0], commit[0] + "\n" + pin_line, 1)
+            .replace(source[0], source[0] + "\n\t" + I18N_SOURCE, 1)
+            .replace(archive_sum, archive_sum + "\n" + new_sum, 1))
 
 
 def field(text, name, pattern):
@@ -100,12 +150,14 @@ def update(recipe, dry_run):
         print(f"current {name} {pkgver}-r{revision}")
         return
     commit = tagged_commit(repo, f"v{version}")
-    checksum = validate_archive(recipe, repo, commit, version)
-    updated = text.replace(checksum_line[0], f"{checksum}  {name}-{commit}.tar.gz", 1)
+    checksum, locale_revision = validate_archive(recipe, repo, commit, version)
+    archive_sum = f"{checksum}  {name}-{commit}.tar.gz"
+    updated = text.replace(checksum_line[0], archive_sum, 1)
     for key, value in (("pkgver", version), ("pkgrel", "0"), ("_tag", f"v{version}"), ("_commit", commit)):
         updated = re.sub(rf"^{key}=.*$", f"{key}={value}", updated, count=1, flags=re.M)
     if prerelease:
         updated = re.sub(r"^_craft_(?:version|nightly)=.*\n", "", updated, flags=re.M)
+    updated = update_locales(updated, name, locale_revision, archive_sum)
     if not dry_run:
         replace_recipe(recipe, text, updated)
     print(f"updated {name} {pkgver}-r{revision} -> {version}-r0")

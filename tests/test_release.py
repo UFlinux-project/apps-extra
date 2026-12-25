@@ -31,8 +31,13 @@ class ReleaseTests(unittest.TestCase):
             export SOURCE_DATE_EPOCH=1797903845
             startdir=$1
             CTARGET=x86_64-alpine-linux-musl
-            srcdir=$startdir
+            srcdir=$2
             . "$startdir/APKBUILD"
+            if [ -n "${_craft_i18n_commit:-}" ]; then
+                locale_dir="$srcdir/craft-i18n-$_craft_i18n_commit/locales/fr"
+                mkdir -p "$locale_dir"
+                echo catalog >"$locale_dir/$pkgname.tsv"
+            fi
             size_profile() { :; }
             cargo() {
                 prefix=$(printf '%s' "$pkgname" | tr '[:lower:]' '[:upper:]')
@@ -47,10 +52,33 @@ class ReleaseTests(unittest.TestCase):
             ("filmcraft", "2026-12-22", 1),
         ):
             with self.subTest(package=package):
-                result = subprocess.check_output(
-                    ["sh", "-c", shell, "test", str(recipes / package)], text=True,
-                )
+                with tempfile.TemporaryDirectory() as work:
+                    result = subprocess.check_output(
+                        ["sh", "-c", shell, "test", str(recipes / package), work], text=True,
+                    )
                 self.assertEqual(result.splitlines(), [date] * (builds + 1))
+
+    def test_pinned_locales_are_required_before_cargo_runs(self):
+        shell = """
+            set -eu
+            startdir=$1
+            CTARGET=aarch64-alpine-linux-musl
+            srcdir=$2
+            . "$startdir/APKBUILD"
+            size_profile() { :; }
+            cargo() {
+                test "$CRAFT_I18N_REQUIRED" = 1
+                test "$CRAFT_I18N_DIR" = "$srcdir/craft-i18n-$_craft_i18n_commit"
+            }
+            if (build); then exit 1; fi
+            locale_dir="$srcdir/craft-i18n-$_craft_i18n_commit/locales/de"
+            mkdir -p "$locale_dir"
+            echo catalog >"$locale_dir/$pkgname.tsv"
+            build
+        """
+        with tempfile.TemporaryDirectory() as work:
+            subprocess.run(["sh", "-c", shell, "test", str(ROOT / "aports/apps/wordcraft"), work],
+                           check=True, capture_output=True)
 
     def test_matrix_has_every_recipe_on_each_architecture(self):
         names = matrix.select("")

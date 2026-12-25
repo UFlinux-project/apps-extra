@@ -1,9 +1,10 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=materialcraft
 pkgver=0.5.0
-pkgrel=0
+pkgrel=1
 _tag=v0.5.0
 _commit=c913d46dd0d04061be13b885212dc366e6a89123
+_craft_i18n_commit=b5b49d4704d87118cfa0ebacd163d6d2122b3cfa
 pkgdesc="Procedural material design"
 url="https://github.com/storytold/materialcraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -32,7 +33,9 @@ makedepends="
 	"
 depends="ca-certificates font-dejavu hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/materialcraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/materialcraft/tar.gz/$_commit
+	craft-i18n-$_craft_i18n_commit.tar.gz::https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit
+	absolute-i18n-dir.patch"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="materialcraft"
@@ -43,4 +46,6 @@ _craft_app_id="ai.storyteller.materialcraft"
 . "$startdir/../craft-common.sh"
 sha512sums="
 055b4ffce18c036a852176cf4d88b1bfd5029e12e4cabbda53c609588682ea547f343073dc3ab6f0123709b426efeb37c6ca5e271a408808c92628f491d876c2  materialcraft-c913d46dd0d04061be13b885212dc366e6a89123.tar.gz
+c609883a5dd19684412d6efc6d42ded1b64c25a0fc61da27ebee38e5b1e005d9eab9fece80071781b367396bd33b7bfc744e1396edd8d1ab3b7826b7abb7634a  craft-i18n-b5b49d4704d87118cfa0ebacd163d6d2122b3cfa.tar.gz
+8f912e631a6cf01a914be6886bb08e8eafe3a198b83f01ec435c07a38474ff41fccb6b07836da55a9d32fc935c622277ccf5e9f0cc52c3c4919dd96369cc0c2c  absolute-i18n-dir.patch
 "

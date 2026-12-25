@@ -1,9 +1,10 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=stencilcraft
 pkgver=0.1.0_pre261221507618060711
-pkgrel=0
+pkgrel=1
 _tag=v0.1.0-nightly.20261221.50761806071.1.gff90aab412b9
 _commit=ff90aab412b958c84c9881a8419df9cdaec0fd14
+_craft_i18n_commit=5b5958faedbf7a4ea240511d67cdfad45fde2e30
 pkgdesc="Vinyl, stencil and laser cut studio"
 url="https://github.com/storytold/stencilcraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -31,7 +32,8 @@ makedepends="
 	"
 depends="ca-certificates font-dejavu hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/stencilcraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/stencilcraft/tar.gz/$_commit
+	craft-i18n-$_craft_i18n_commit.tar.gz::https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="stencilcraft"
@@ -44,4 +46,5 @@ _craft_nightly="${_tag#v}"
 . "$startdir/../craft-common.sh"
 sha512sums="
 ad844b85628671f60a7ad2caf9dcc3a57fe7a57242980b6056bf30ea23fb584d469150a64de0a3358044394cfc49c5040db0c9d13aabf50a4d5f42a6548c5e3d  stencilcraft-ff90aab412b958c84c9881a8419df9cdaec0fd14.tar.gz
+9d9be501beb5ff332ae688e850ab61ceef9b140f61216695428c5bf38a945c37f7fc02045395d86c123211e3027a2a74760d207830e672120928177f7e9897b6  craft-i18n-5b5958faedbf7a4ea240511d67cdfad45fde2e30.tar.gz
 "

@@ -1,9 +1,10 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=texturecraft
 pkgver=0.7.4
-pkgrel=0
+pkgrel=1
 _tag=v0.7.4
 _commit=a9bcffc905db6ae3d9c421474ac21b5c3d692227
+_craft_i18n_commit=3cb11a36a58c5eabfd3a768448b55fdf086885bf
 pkgdesc="3D texture painting"
 url="https://github.com/storytold/texturecraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -32,7 +33,8 @@ makedepends="
 	"
 depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/texturecraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/texturecraft/tar.gz/$_commit
+	craft-i18n-$_craft_i18n_commit.tar.gz::https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="texturecraft"
@@ -44,4 +46,5 @@ _craft_man=yes
 . "$startdir/../craft-common.sh"
 sha512sums="
 f098559fd4959b57a872e98333f01f1e49e1d40858dace8b4e4e6dce98c463c85ab03208193ca0dd7f9e9079f28d9d6dc641d05d53a9b27eca16a4de829ae660  texturecraft-a9bcffc905db6ae3d9c421474ac21b5c3d692227.tar.gz
+07cbc103bafa857512c383e9a4b3c7d64367c26f9696cd3c998e61e3c1ba645021111a1ea329f311f93303e6dd60f2bdba062e689c4ba6162bf436f618ea4115  craft-i18n-3cb11a36a58c5eabfd3a768448b55fdf086885bf.tar.gz
 "

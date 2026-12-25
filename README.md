@@ -31,7 +31,10 @@ Each recipe under `aports/apps` pins an upstream commit and archive SHA-512.
 BoxCraft uses a pinned source snapshot until upstream tags a release.
 StencilCraft and LoopCraft use pinned nightly source because upstream has yet
 to tag stable releases. The shared helper installs upstream desktop entries,
-icons, licenses, and the binaries listed by the recipe.
+icons, licenses, and the binaries listed by the recipe. Apps that read shared
+Craft translations embed the catalogs from a checksum-pinned `craft-i18n`
+archive. The app controls which languages it offers and falls back to English
+for untranslated strings.
 For a new recipe, add its origin to the shared publisher's Apps Extra
 allowlist before publishing it.
 

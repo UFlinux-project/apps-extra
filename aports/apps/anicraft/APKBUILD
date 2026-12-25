@@ -1,13 +1,15 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=anicraft
 pkgver=0.3.0
-pkgrel=1
+pkgrel=2
 _tag=v0.3.0
 _commit=e2e8a68d6791d088553fb295d6820f2eb72015b7
+_craft_i18n_commit=b5b49d4704d87118cfa0ebacd163d6d2122b3cfa
+_craft_fonts_commit=b076417b5880bd4154bd22f00695b1d28c6bea83
 pkgdesc="2D vector animation"
 url="https://github.com/storytold/anicraft"
 arch="x86_64 aarch64 ppc64le riscv64"
-license="MIT OR Apache-2.0"
+license="(MIT OR Apache-2.0) AND OFL-1.1"
 options="net !check"
 makedepends="
 	alsa-lib-dev
@@ -33,7 +35,9 @@ makedepends="
 	"
 depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc $pkgname-bash-completion $pkgname-fish-completion $pkgname-zsh-completion"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/anicraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/anicraft/tar.gz/$_commit
+	craft-i18n-$_craft_i18n_commit.tar.gz::https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit
+	craft-fonts-$_craft_fonts_commit.tar.gz::https://codeload.github.com/storytold/craft-fonts/tar.gz/$_craft_fonts_commit"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="anicraft"
@@ -43,6 +47,25 @@ _craft_app_id="ai.storyteller.anicraft"
 _craft_man=yes
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
+_craft_georgian_fonts="$srcdir/craft-fonts-$_craft_fonts_commit/fonts/noto-sans-georgian"
+
+build() {
+	if [ -z "${CRAFT_CROSS_INPUT:-}" ]; then
+		test -s "$_craft_georgian_fonts/NotoSansGeorgian.ttf" || return 1
+		export CRAFT_FONTS_DIR="$_craft_georgian_fonts"
+	fi
+	_craft_build
+}
+
+package() {
+	_craft_package || return 1
+	local notice_dir="$pkgdir/usr/share/doc/$pkgname/craft-fonts"
+	install -Dm644 "$_craft_georgian_fonts/OFL.txt" "$notice_dir/OFL.txt" || return 1
+	install -Dm644 "$srcdir/craft-fonts-$_craft_fonts_commit/ATTRIBUTION.md" "$notice_dir/ATTRIBUTION.md"
+}
+
 sha512sums="
 ce0281b849a749ff09da12b0339785868a388221de0a36b0e43d8e037f3414513fdebc6b5b1bb6ce72b2a904cdc7980052769fb4d89e1ce58a81c1958eded0e3  anicraft-e2e8a68d6791d088553fb295d6820f2eb72015b7.tar.gz
+c609883a5dd19684412d6efc6d42ded1b64c25a0fc61da27ebee38e5b1e005d9eab9fece80071781b367396bd33b7bfc744e1396edd8d1ab3b7826b7abb7634a  craft-i18n-b5b49d4704d87118cfa0ebacd163d6d2122b3cfa.tar.gz
+91e86c66995ab317a02164910fc09175155d5c550d024cc96c32a79e9021300b978fe50995adb31b9c093d5ad3622cd5fd1a8aed73946c94e8dc2360c5009f49  craft-fonts-b076417b5880bd4154bd22f00695b1d28c6bea83.tar.gz
 "

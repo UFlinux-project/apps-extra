@@ -48,11 +48,28 @@ prepare() {
 }
 
 build() {
+	_craft_build
+}
+
+_craft_require_i18n() {
+	local catalog
+	for catalog in "$CRAFT_I18N_DIR"/locales/*/"$_craft_app.tsv"; do
+		[ ! -s "$catalog" ] || return 0
+	done
+	printf 'ERROR: no catalog for %s in %s/locales\n' "$_craft_app" "$CRAFT_I18N_DIR" >&2
+	return 1
+}
+
+_craft_build() {
 	if [ -n "${CRAFT_CROSS_INPUT:-}" ]; then
 		test -x "$CRAFT_CROSS_INPUT/$CTARGET/release/$_craft_main"
 		return
 	fi
 	size_profile "$_craft_target" "${CRAFT_CROSS_TARGET:-}" || return 1
+	if [ -n "${_craft_i18n_commit:-}" ]; then
+		export CRAFT_I18N_DIR="$srcdir/craft-i18n-$_craft_i18n_commit" CRAFT_I18N_REQUIRED=1
+		_craft_require_i18n || return 1
+	fi
 	local CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$builddir/target}/$pkgname"
 	export CARGO_TARGET_DIR
 	export CARGO_NET_GIT_FETCH_WITH_CLI=true
@@ -145,6 +162,16 @@ _craft_package() {
 	for doc in README.md LICENSE LICENSE-MIT LICENSE-APACHE LICENSE-BRAND ATTRIBUTION.md COPYRIGHT NOTICE; do
 		[ -f "$doc" ] && cp "$doc" "$pkgdir/usr/share/doc/$_craft_app/"
 	done
+	if [ -n "${_craft_i18n_commit:-}" ]; then
+		local translations="$srcdir/craft-i18n-$_craft_i18n_commit"
+		local notice_dir="$pkgdir/usr/share/doc/$_craft_app/craft-i18n"
+		install -d "$notice_dir" || return 1
+		cp "$translations"/LICENSE-MIT "$translations"/LICENSE-APACHE \
+			"$translations"/ATTRIBUTION.md "$notice_dir/" || return 1
+		if [ -d "$translations/language-data/licences" ]; then
+			cp -R "$translations/language-data/licences" "$notice_dir/language-data-licences" || return 1
+		fi
+	fi
 
 	if [ "${_craft_man:-}" = yes ]; then
 		# The example is a program, not a directory: it takes one argument, an

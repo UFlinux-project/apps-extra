@@ -1,0 +1,47 @@
+--- a/crates/ui-egui/build.rs
++++ b/crates/ui-egui/build.rs
+@@ -8,6 +8,7 @@
+ fn main() {
+     println!("cargo::rerun-if-changed=build.rs");
+     println!("cargo::rerun-if-changed=build_i18n_dir.rs");
++    println!("cargo::rerun-if-env-changed=CRAFT_I18N_DIR");
+     let mut catalogs = craft_i18n_build::Catalogs::new("materialcraft").app_dir("locales");
+     if let Some(dir) = i18n_dir::checkout_dir(std::env::var_os("CRAFT_I18N_DIR")) {
+         catalogs = catalogs.dir(dir);
+--- a/crates/ui-egui/build_i18n_dir.rs
++++ b/crates/ui-egui/build_i18n_dir.rs
+@@ -3,14 +3,11 @@
+ use std::ffi::OsString;
+ use std::path::PathBuf;
+
+-/// An existing relative `CRAFT_I18N_DIR`, made absolute against the directory the build script runs in (the package
+-/// directory). craft-i18n-build embeds each catalog with `include_str!` on its path as given, which would resolve a
+-/// relative path against the generated file under `OUT_DIR`, so it refuses one. `None` leaves the variable to
+-/// craft-i18n-build: unset or empty (the app's own catalogs only), absolute, or naming nothing (its warning says why).
++/// An existing `CRAFT_I18N_DIR`, made absolute against the build script's directory.
+ pub fn checkout_dir(var: Option<OsString>) -> Option<PathBuf> {
+     let dir = PathBuf::from(var.filter(|dir| !dir.is_empty())?);
+     // `absolute`, not `canonicalize`: on Windows the latter gives a `\\?\` path `include_str!` can't read.
+-    (dir.is_relative() && dir.is_dir()).then(|| std::path::absolute(&dir).ok()).flatten()
++    dir.is_dir().then(|| std::path::absolute(&dir).ok()).flatten()
+ }
+
+ #[cfg(test)]
+@@ -18,7 +15,7 @@
+     use super::checkout_dir;
+
+     /// Guards a relative `CRAFT_I18N_DIR` (review on #347): an existing one becomes absolute, so the generated
+-    /// `include_str!` finds its catalogs; an unset, empty, absolute or missing one is left to craft-i18n-build.
++    /// `include_str!` finds its catalogs; an unset, empty or missing one is left to craft-i18n-build.
+     #[test]
+     fn an_existing_relative_checkout_becomes_absolute() {
+         // Tests, like build scripts, run in the package directory, which has `locales/`.
+@@ -26,7 +23,7 @@
+         assert!(dir.is_absolute() && dir.ends_with("locales") && dir.is_dir(), "{}", dir.display());
+         assert_eq!(checkout_dir(None), None);
+         assert_eq!(checkout_dir(Some("".into())), None);
+-        assert_eq!(checkout_dir(Some(dir.clone().into_os_string())), None, "an absolute path is used as it is");
++        assert_eq!(checkout_dir(Some(dir.clone().into_os_string())), Some(dir));
+         assert_eq!(checkout_dir(Some("no-such-checkout".into())), None);
+     }
+ }

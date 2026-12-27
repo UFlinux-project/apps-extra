@@ -85,7 +85,16 @@ jobs:
       - name: Prepare HorizonMC WASM runtime
         if: matrix.package == 'horizonmc'
         run: sh scripts/horizon-wasm.sh "$RUNNER_TEMP/horizon-wasm-std.wasm"
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: matrix.package == 'solidcraft' && matrix.arch == 'aarch64'
+        id: solidcraft-cache
+        with:
+          path: ${{ runner.temp }}/apps-extra-cache/aarch64
+          key: solidcraft-arm64-v1-${{ hashFiles('aports/**', 'config/repository.json', 'scripts/build.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            solidcraft-arm64-v1-${{ hashFiles('aports/**', 'config/repository.json', 'scripts/build.py') }}-
       - name: Build and test the APKs
+        timeout-minutes: 345
         env:
           ARCH: ${{ matrix.arch }}
           PACKAGE: ${{ matrix.package }}
@@ -102,6 +111,16 @@ jobs:
           sudo --preserve-env=SOURCE_DATE_EPOCH,CARGO_BUILD_JOBS unshare --mount --pid --fork --kill-child \
             python3 scripts/build.py "${args[@]}"
           sudo chmod -R a+rX out/packages
+      - name: Make the SolidCraft cache readable
+        if: ${{ !cancelled() && matrix.package == 'solidcraft' && matrix.arch == 'aarch64' }}
+        run: |
+          cache="$RUNNER_TEMP/apps-extra-cache/aarch64"
+          if [ -d "$cache" ]; then sudo chmod -R a+rX "$cache"; fi
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: ${{ !cancelled() && steps.solidcraft-cache.outputs.cache-primary-key != '' }}
+        with:
+          path: ${{ runner.temp }}/apps-extra-cache/aarch64
+          key: ${{ steps.solidcraft-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk-${{ matrix.arch }}-${{ matrix.package }}

@@ -1,9 +1,9 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=mailcraft
-pkgver=0.18.0
+pkgver=0.19.0
 pkgrel=0
-_tag=v0.18.0
-_commit=b7136c823e071d14ec82e07ce69a17a5c9c366a6
+_tag=v0.19.0
+_commit=04be4d35179ec6f015729dfd952b5d5ad43f08c3
 pkgdesc="Mail, calendar and contacts"
 url="https://github.com/UCSLabs/mailcraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -42,5 +42,5 @@ _craft_app_id="io.github.billsecond.mailcraft"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-744e602eab060013a4e01af580417baa740e1c4b63438403b5685b2fd64702b2523a4e58102d90c24cd05dd077a1f154214aabe4517defa63da3a3f3af34caf9  mailcraft-b7136c823e071d14ec82e07ce69a17a5c9c366a6.tar.gz
+bbcd597322b0e2f60876445610e1f190dbf3b1bc2123b882db6850f4971af565634541a127c13569b97f831ef3c74899ad8992d29c90264ea8851831116570ec  mailcraft-04be4d35179ec6f015729dfd952b5d5ad43f08c3.tar.gz
 "

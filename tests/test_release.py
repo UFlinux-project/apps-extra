@@ -33,6 +33,7 @@ class ReleaseTests(unittest.TestCase):
             CTARGET=x86_64-alpine-linux-musl
             srcdir=$2
             . "$startdir/APKBUILD"
+            _craft_nightly=$3
             if [ -n "${_craft_i18n_commit:-}" ]; then
                 locale_dir="$srcdir/craft-i18n-$_craft_i18n_commit/locales/fr"
                 mkdir -p "$locale_dir"
@@ -46,15 +47,16 @@ class ReleaseTests(unittest.TestCase):
             build
             _craft_release_date
         """
-        for package, date, builds in (
-            ("loopcraft", "2026-12-21", 2),
-            ("stencilcraft", "2026-12-21", 1),
-            ("filmcraft", "2026-12-22", 1),
+        for package, nightly, date, builds in (
+            ("loopcraft", "v0.1.1-nightly.20261221.1.1.g123456789abc", "2026-12-21", 2),
+            ("stencilcraft", "v0.1.0-nightly.20261221.2.1.g123456789abc", "2026-12-21", 1),
+            ("stencilcraft", "", "2026-12-22", 1),
         ):
-            with self.subTest(package=package):
+            with self.subTest(package=package, nightly=nightly):
                 with tempfile.TemporaryDirectory() as work:
                     result = subprocess.check_output(
-                        ["sh", "-c", shell, "test", str(recipes / package), work], text=True,
+                        ["sh", "-c", shell, "test", str(recipes / package), work, nightly],
+                        text=True,
                     )
                 self.assertEqual(result.splitlines(), [date] * (builds + 1))
 

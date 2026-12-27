@@ -1,9 +1,9 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=wordcraft
-pkgver=0.21.0
-pkgrel=1
-_tag=v0.21.0
-_commit=261c6192c03d90fe6de6ca2ccd4beae37f865159
+pkgver=0.22.0
+pkgrel=0
+_tag=v0.22.0
+_commit=e059dd7ec2d5477a367195d7789ad085a39a8368
 _craft_i18n_commit=02f5956811881daad9ea25c87501671b1e140a97
 pkgdesc="Writing and document design"
 url="https://github.com/storytold/wordcraft"
@@ -46,6 +46,6 @@ _craft_app_id="ai.storyteller.wordcraft"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-359fb06b8c8b63fd1fea4c7092a2e241521553aed1d71f05ebe76d871c13e3798b162aa98419eb8e27f283886ed693e8a4cc048f5c7fad5f8d0dfee61f84a8af  wordcraft-261c6192c03d90fe6de6ca2ccd4beae37f865159.tar.gz
+dc6e56afe12bff9d625519a47146fe4e7eec14393b717f5709fc125f7ce6c798e220dabd3e852c59528b06dec269adeb9b1d8aebab82d3a288b29d7fb4d8bc7f  wordcraft-e059dd7ec2d5477a367195d7789ad085a39a8368.tar.gz
 b10053426288f531880b094e415af5d92594f168c03ea042ff7c482567f647fc51f3d19621c931d2c7b1901981f05f94adb952d276329ef17c15a51031bf7f92  craft-i18n-02f5956811881daad9ea25c87501671b1e140a97.tar.gz
 "

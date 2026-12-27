@@ -1,9 +1,10 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=deckcraft
-pkgver=0.20.0
-pkgrel=1
-_tag=v0.20.0
-_commit=99f845c691382f9d6e38d224cd19b617ac49096d
+pkgver=0.21.0
+pkgrel=0
+_tag=v0.21.0
+_commit=fc21937dcc043c6bff4f3e393521539db1ef3edc
+_craft_i18n_commit=e388c15f1b3a5f0c4b6a8f7a9f1a2024f7aca832
 pkgdesc="Presentations and slide shows"
 url="https://github.com/storytold/deckcraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -31,7 +32,8 @@ makedepends="
 	"
 depends="ca-certificates hicolor-icon-theme shared-mime-info wayland-libs-egl"
 subpackages="$pkgname-doc"
-source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/deckcraft/tar.gz/$_commit"
+source="$pkgname-$_commit.tar.gz::https://codeload.github.com/storytold/deckcraft/tar.gz/$_commit
+	craft-i18n-$_craft_i18n_commit.tar.gz::https://codeload.github.com/storytold/craft-i18n/tar.gz/$_craft_i18n_commit"
 builddir="$srcdir/$pkgname-$_commit"
 _craft_app="$pkgname"
 _craft_main="deckcraft"
@@ -41,5 +43,6 @@ _craft_app_id="ai.storyteller.deckcraft"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-dffc330eaeede9fb4a2f1787e0ba0816626181fd2269987f5fa09f61370660e4fdfc1d3b453f334940185eb8cb32d953cc34a0729a244811d9b78a69e9ee6631  deckcraft-99f845c691382f9d6e38d224cd19b617ac49096d.tar.gz
+2fe93ab6ef5e1cf63c544828b520aba8d4be5aba205ca61f4770d7c1bd47c459c3ee3b970e1339e19fed41dc6c97de230671d676cf64d88fa41d4c76e1dcd1fd  deckcraft-fc21937dcc043c6bff4f3e393521539db1ef3edc.tar.gz
+b44ea345b4d5dac1c80d8937bee04c438d67f9625b46c7b6a364219e92a81bacc3511c9917f72d3e138db6bde0aed5d0dc2cc80caa4c7441653b1d86751efdf4  craft-i18n-e388c15f1b3a5f0c4b6a8f7a9f1a2024f7aca832.tar.gz
 "

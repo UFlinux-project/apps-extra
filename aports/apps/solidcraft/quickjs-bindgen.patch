@@ -74,7 +74,7 @@ Generate QuickJS bindings for the Alpine target triples.
 +
 +[[package]]
  name = "clipboard-win"
- version = "5.4.1"
+ version = "5.5.0"
  source = "registry+https://github.com/rust-lang/crates.io-index"
 @@ -1336,6 +1376,15 @@
  ]

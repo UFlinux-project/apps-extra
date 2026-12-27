@@ -1,9 +1,9 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=notecraft
-pkgver=0.0.41
-pkgrel=1
-_tag=v0.0.41
-_commit=d63aa99d2c52f5407519e4eb152ed919e0016956
+pkgver=0.0.44
+pkgrel=0
+_tag=v0.0.44
+_commit=5e6b880681c04e804052aac7c8d26d4c045e96a8
 pkgdesc="Notes, notebooks and canvas pages"
 url="https://github.com/AlienTechSoftware/notecraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -48,5 +48,5 @@ _craft_flat_icons="assets/brand"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-fb4f62ec50489cc477670c9f07b3c3143d3864447b94839cd85bd658fd5363385169fb38e01f181029421568b1e3a591a56df8ae24082babc307358a6b1889fb  notecraft-d63aa99d2c52f5407519e4eb152ed919e0016956.tar.gz
+b09d3904af5eeae61c7632c9369247ca0f93bcfe6af8f1de38fdbe7007f0d0cede0cbfe96578519730e060ac827a407b4785832d152f53098470bf0d896e69fb  notecraft-5e6b880681c04e804052aac7c8d26d4c045e96a8.tar.gz
 "

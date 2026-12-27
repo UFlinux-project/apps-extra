@@ -1,9 +1,9 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=solidcraft
-pkgver=0.68.0
+pkgver=0.74.0
 pkgrel=0
-_tag=v0.68.0
-_commit=97d97b0cb535c328de0f4f559961b2e1be29ff61
+_tag=v0.74.0
+_commit=65d831b41fe8661bf5683c80266a86f9333499a2
 pkgdesc="Parametric 3D CAD"
 url="https://github.com/tangency-labs/solidcraft"
 arch="x86_64 aarch64 ppc64le riscv64"
@@ -49,6 +49,6 @@ _craft_extra_desktop="${_craft_app_id}.workshop-links.desktop"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-c520299a3d6c710bed0b8900a4a108a471e31b7b3a714259f529512e6f6b36f6cd1e2db73bdb0881210e0dbf4b8dbf337718979c9234e3357734515699456939  solidcraft-97d97b0cb535c328de0f4f559961b2e1be29ff61.tar.gz
-d7ff89ff9d72545302bca89f3b9ea732e46490bed2a721f4940626f823f5743dc576d607adf670a334b3f8a28725c9a20e8051c5fe928a78766f19e4bb13bc39  quickjs-bindgen.patch
+665b6a7634075e61d00a9f0b96859eea08b020aca5d779eb5dad443b4fd326f5f2de3927a8d3783f13cc2171e1f029837ebe5b6391958aac48f852e6abe95a5a  solidcraft-65d831b41fe8661bf5683c80266a86f9333499a2.tar.gz
+8b9dd7c41931800c3aee4d13ed6a5ac75e494418ac459752a4ab54a8576710ee3545eace6d39ff6711d5c701fd5f6872c26708b6ce12a78e890bc6e07373c9e5  quickjs-bindgen.patch
 "

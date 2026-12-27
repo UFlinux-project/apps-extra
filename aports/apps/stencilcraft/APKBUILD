@@ -1,9 +1,9 @@
 # Maintainer: UFLinux Apps Extra <noreply@uflinux.org>
 pkgname=stencilcraft
-pkgver=0.1.0_pre261221507618060711
-pkgrel=1
-_tag=v0.1.0-nightly.20261221.50761806071.1.gff90aab412b9
-_commit=ff90aab412b958c84c9881a8419df9cdaec0fd14
+pkgver=0.1.1
+pkgrel=0
+_tag=v0.1.1
+_commit=11e40181ab2faeaa18e273d09d1e03c352664a2e
 _craft_i18n_commit=5b5958faedbf7a4ea240511d67cdfad45fde2e30
 pkgdesc="Vinyl, stencil and laser cut studio"
 url="https://github.com/storytold/stencilcraft"
@@ -40,11 +40,9 @@ _craft_main="stencilcraft"
 _craft_crates="stencilcraft stencilcraft-cli"
 _craft_bins="stencilcraft stencilcraft-cli"
 _craft_app_id="ai.storyteller.stencilcraft"
-_craft_version=0.1.0
-_craft_nightly="${_tag#v}"
 # shellcheck source=/dev/null
 . "$startdir/../craft-common.sh"
 sha512sums="
-ad844b85628671f60a7ad2caf9dcc3a57fe7a57242980b6056bf30ea23fb584d469150a64de0a3358044394cfc49c5040db0c9d13aabf50a4d5f42a6548c5e3d  stencilcraft-ff90aab412b958c84c9881a8419df9cdaec0fd14.tar.gz
+0fd743fd9de5bc3b203791e9938d084982bd009218148770bce295b7b7ec3e06b401e6f00245384e91e05ab7b0a7ec06ac78653c5ec165ea34bc75378cb2c91a  stencilcraft-11e40181ab2faeaa18e273d09d1e03c352664a2e.tar.gz
 9d9be501beb5ff332ae688e850ab61ceef9b140f61216695428c5bf38a945c37f7fc02045395d86c123211e3027a2a74760d207830e672120928177f7e9897b6  craft-i18n-5b5958faedbf7a4ea240511d67cdfad45fde2e30.tar.gz
 "

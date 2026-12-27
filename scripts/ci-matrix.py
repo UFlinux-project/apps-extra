@@ -19,10 +19,12 @@ def select(wanted):
 
 
 def matrix(names):
+    # SolidCraft can take several hours, so queue it first on every architecture.
+    ordered = sorted(names, key=lambda package: (package != "solidcraft", package))
     return {"include": [
         {"arch": arch, "package": package, "emulated": arch not in {"x86_64", "aarch64"},
          "runner": spec["runner"]}
-        for arch, spec in ARCHES.items() for package in names
+        for package in ordered for arch, spec in ARCHES.items()
     ]}
 
 

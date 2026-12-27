@@ -22,10 +22,12 @@ for target in x86_64 aarch64 powerpc64le riscv64; do
 		esac
 	)
 done
-(
-	pkgname=solidcraft
-	size_profile aarch64-alpine-linux-musl
-	test "$(printenv CARGO_PROFILE_RELEASE_LTO)" = false
-	test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 16
-	test "$CARGO_PROFILE_RELEASE_DEBUG" = 0
-)
+for target in x86_64 aarch64; do
+	(
+		pkgname=solidcraft
+		size_profile "$target-alpine-linux-musl"
+		test "$(printenv CARGO_PROFILE_RELEASE_LTO)" = false
+		test "$CARGO_PROFILE_RELEASE_CODEGEN_UNITS" = 16
+		test "$CARGO_PROFILE_RELEASE_DEBUG" = 0
+	)
+done

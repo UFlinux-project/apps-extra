@@ -6,8 +6,8 @@ size_profile() {
 	export PATH="/usr/lib/llvm23/bin:$PATH"
 	export CARGO_INCREMENTAL=0 CARGO_PROFILE_RELEASE_OPT_LEVEL=s CARGO_PROFILE_RELEASE_LTO=thin
 	case "${pkgname:-}:$target" in
-		solidcraft:aarch64-*)
-			# ThinLTO stalled the final link until the ARM runner timed out.
+		solidcraft:aarch64-*|solidcraft:x86_64-*)
+			# The native ThinLTO link can exceed the CI step limit.
 			export CARGO_PROFILE_RELEASE_LTO=false CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
 			export CARGO_PROFILE_RELEASE_DEBUG=0 ;;
 		*:powerpc64le-*|*:riscv64-*) export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 ;;

@@ -6,8 +6,16 @@ recipe="/project/aports/apps/$package/APKBUILD"
 app_id=$(sed -n 's/^_craft_app_id="\([^"]*\)"/\1/p' "$recipe")
 main=$(sed -n 's/^_craft_main="\([^"]*\)"/\1/p' "$recipe")
 bins=$(sed -n 's/^_craft_bins="\([^"]*\)"/\1/p' "$recipe")
-apk add --virtual .craft-smoke "$output/$package"-[0-9]*.apk \
-	weston weston-backend-headless weston-shell-kiosk mesa-dri-gallium mesa-vulkan-swrast dbus
+# A mirror DNS failure can occur after apk has installed some dependencies.
+# Retry the same transaction so the built APK still has to install and launch.
+for attempt in 1 2 3; do
+	if apk add --virtual .craft-smoke "$output/$package"-[0-9]*.apk \
+		weston weston-backend-headless weston-shell-kiosk mesa-dri-gallium mesa-vulkan-swrast dbus; then
+		break
+	fi
+	test "$attempt" -lt 3 || exit 1
+	sleep "$((attempt * 5))"
+done
 smoke=$(mktemp -d)
 trap 'rm -rf "$smoke"; apk del .craft-smoke' EXIT
 chown builder:builder "$smoke"
